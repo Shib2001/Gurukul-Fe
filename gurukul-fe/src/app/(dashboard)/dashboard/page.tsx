@@ -10,6 +10,7 @@ import { ProfileStats } from "@/app/components/dashboard/profile-stats";
 import { SplashScreen } from "@/app/components/dashboard/splash-screen";
 import { StudyNote } from "@/app/components/dashboard/study-note";
 import { SubjectsSection } from "@/app/components/dashboard/subjects-section";
+import { WeeklyLearningOverview } from "@/app/components/dashboard/weekly-learning-overview";
 import { WelcomeHero } from "@/app/components/dashboard/welcome-hero";
 import { useHomeDashboard } from "@/app/hooks/use-home-dashboard";
 
@@ -131,6 +132,7 @@ export default function DashboardPage() {
           </p>
         )}
         <WelcomeHero firstName={firstName} gradeLevel={student.grade_level} />
+        <WeeklyLearningOverview />
         <ProfileStats
           gradeLevel={student.grade_level}
           subjectCount={subjects.length}

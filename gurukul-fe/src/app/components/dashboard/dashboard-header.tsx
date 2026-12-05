@@ -3,12 +3,12 @@ import { BrandLink } from "@/app/components/ui/brand-link";
 import type { Student } from "@/services/auth-service";
 
 const navigationItems = [
-  { label: "My desk", href: "/dashboard#overview", activePage: "dashboard" },
-  { label: "My subjects", href: "/dashboard#subjects", activePage: null },
+  { label: "My desk", href: "/dashboard", activePage: "dashboard" },
+  { label: "My teachers", href: "/dashboard/teachers", activePage: "teachers" },
   { label: "Study note", href: "/dashboard#study-note", activePage: null },
 ] as const;
 
-type DashboardPage = "dashboard" | "profile";
+type DashboardPage = "dashboard" | "profile" | "teachers";
 
 type DashboardHeaderProps = {
   student: Student;
