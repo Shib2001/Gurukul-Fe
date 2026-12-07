@@ -32,3 +32,303 @@ input {
     color: inherit;
   }
 }
+
+.ink-reveal-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.ink-reveal-card__content {
+  position: relative;
+  z-index: 1;
+}
+
+.ink-reveal-card__trace {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink-card-accent);
+  pointer-events: none;
+}
+
+.ink-reveal-card__trace rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.8;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__trace rect {
+  animation: ink-outline-draw 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ink-reveal-card:hover .ink-reveal-card__trace rect,
+.ink-reveal-card:focus-within .ink-reveal-card__trace rect {
+  opacity: 1;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.ink-reveal-card[data-revealed="false"] .ink-reveal-card__content > * {
+  opacity: 0;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > * {
+  animation: ink-content-appear 360ms ease-out both;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > :nth-child(1) {
+  animation-delay: 850ms;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > :nth-child(2) {
+  animation-delay: 920ms;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > :nth-child(3) {
+  animation-delay: 990ms;
+}
+
+.ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > :nth-child(4) {
+  animation-delay: 1060ms;
+}
+
+.stat-ink-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--ink-card-accent);
+  content: "";
+  clip-path: inset(100% 0 0);
+  transition: clip-path 320ms ease-out;
+}
+
+.stat-ink-card:hover::before,
+.stat-ink-card:focus-within::before {
+  clip-path: inset(0);
+}
+
+.stat-ink-underline {
+  display: block;
+  width: 24px;
+  height: 2px;
+  border-radius: 100%;
+  background: var(--ink-card-accent);
+  transition: width 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-ink-card:hover .stat-ink-underline,
+.stat-ink-card:focus-within .stat-ink-underline {
+  width: 100%;
+}
+
+.classroom-ink-underline {
+  display: block;
+  width: 0;
+  height: 2px;
+  margin-top: 5px;
+  border-radius: 100%;
+  background: var(--ink-card-accent);
+  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fresh-classroom-card:hover .classroom-ink-underline,
+.fresh-classroom-card:focus-within .classroom-ink-underline {
+  width: min(100%, 220px);
+}
+
+.marks-chart-point-group {
+  cursor: crosshair;
+  outline: none;
+}
+
+.marks-chart__point {
+  transition: filter 180ms ease, stroke-width 180ms ease;
+}
+
+.marks-chart-point-group:hover .marks-chart__point,
+.marks-chart-point-group:focus-visible .marks-chart__point {
+  filter: drop-shadow(0 0 3px currentColor);
+  stroke-width: 3.5;
+}
+
+.marks-chart-point-tooltip {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.marks-chart-point-group:hover .marks-chart-point-tooltip,
+.marks-chart-point-group:focus-visible .marks-chart-point-tooltip {
+  opacity: 1;
+}
+
+.average-pie-slice {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms ease-out;
+}
+
+.ink-reveal-card[data-revealed="true"] .average-pie-slice {
+  animation: average-pie-appear 700ms cubic-bezier(0.22, 1, 0.36, 1) 850ms both;
+}
+
+.average-pie-interaction:hover .average-pie-slice,
+.average-pie-interaction:focus-visible .average-pie-slice {
+  transform: translate(2px, 3px);
+}
+
+.marks-chart__line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart__line {
+  animation: marks-line-draw 850ms cubic-bezier(0.22, 1, 0.36, 1) 850ms forwards;
+}
+
+.marks-chart__point {
+  opacity: 0;
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart__point {
+  animation: marks-point-appear 360ms ease-out calc(990ms + var(--point-delay, 0ms)) both;
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart-svg--filtered .marks-chart__line {
+  animation-delay: 0ms;
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart-svg--filtered .marks-chart__point {
+  animation-delay: var(--point-delay, 0ms);
+}
+
+.planner-date-number::after {
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #ee5d58;
+  border-radius: 9999px;
+  content: "";
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 260ms ease-out;
+}
+
+.planner-date-cell[aria-pressed="false"]:hover .planner-date-number::after,
+.planner-date-cell[aria-pressed="false"]:focus-visible .planner-date-number::after {
+  clip-path: inset(0);
+}
+
+.task-checkmark {
+  fill: none;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 220ms ease-out;
+}
+
+.task-checkmark.is-checked {
+  stroke-dashoffset: 0;
+}
+
+@keyframes marks-line-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes marks-point-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes average-pie-appear {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+
+@keyframes ink-outline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink-content-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-reveal-card__trace rect,
+  .ink-reveal-card[data-revealed="true"] .ink-reveal-card__trace rect {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .ink-reveal-card__content > *,
+  .ink-reveal-card[data-revealed="false"] .ink-reveal-card__content > *,
+  .ink-reveal-card[data-revealed="true"] .ink-reveal-card__content > * {
+    animation: none;
+    opacity: 1;
+  }
+
+  .stat-ink-card::before,
+  .stat-ink-underline,
+  .classroom-ink-underline,
+  .average-pie-slice,
+  .marks-chart__point,
+  .marks-chart-point-tooltip {
+    transition: none;
+  }
+
+  .stat-ink-card::before {
+    clip-path: inset(0);
+  }
+
+  .classroom-ink-underline {
+    width: min(100%, 220px);
+  }
+
+  .marks-chart__line {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .marks-chart__point {
+    opacity: 1;
+    animation: none;
+  }
+
+  .average-pie-slice {
+    animation: none;
+  }
+
+  .planner-date-number::after {
+    transition: none;
+  }
+
+  .task-checkmark {
+    transition: none;
+  }
+
+  .average-pie-interaction:hover .average-pie-slice,
+  .average-pie-interaction:focus-visible .average-pie-slice {
+    transform: none;
+  }
+}

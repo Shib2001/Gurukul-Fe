@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { DashboardFooter } from "@/app/components/dashboard/dashboard-footer";
 import { DashboardHeader } from "@/app/components/dashboard/dashboard-header";
+import { CalendarTaskManager } from "@/app/components/dashboard/calendar-task-manager";
+import { FreshClassroom } from "@/app/components/dashboard/fresh-classroom";
+import { LearningAnalytics } from "@/app/components/dashboard/learning-analytics";
 import { ProfileStats } from "@/app/components/dashboard/profile-stats";
 import { SplashScreen } from "@/app/components/dashboard/splash-screen";
-import { StudyNote } from "@/app/components/dashboard/study-note";
-import { SubjectsSection } from "@/app/components/dashboard/subjects-section";
-import { WeeklyLearningOverview } from "@/app/components/dashboard/weekly-learning-overview";
 import { WelcomeHero } from "@/app/components/dashboard/welcome-hero";
 import { useHomeDashboard } from "@/app/hooks/use-home-dashboard";
 
@@ -32,10 +32,6 @@ export default function DashboardPage() {
     loadError,
     logoutError,
     isSigningOut,
-    selectedSubject,
-    setSelectedSubject,
-    showAllSubjects,
-    setShowAllSubjects,
     retry,
     signOut,
   } = useHomeDashboard();
@@ -111,8 +107,6 @@ export default function DashboardPage() {
     );
   }
 
-  const subjects = student.liked_subjects ?? [];
-  const activeSubject = subjects.includes(selectedSubject) ? selectedSubject : subjects[0];
   const firstName = getFirstName(student.display_name);
 
   return (
@@ -132,22 +126,14 @@ export default function DashboardPage() {
           </p>
         )}
         <WelcomeHero firstName={firstName} gradeLevel={student.grade_level} />
-        <WeeklyLearningOverview />
         <ProfileStats
+          displayName={student.display_name}
           gradeLevel={student.grade_level}
-          subjectCount={subjects.length}
           rollNumber={student.roll_number}
         />
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-5 md:mt-9 md:grid-cols-[minmax(0,1.55fr)_minmax(250px,0.75fr)] md:gap-6">
-          <SubjectsSection
-            subjects={subjects}
-            selectedSubject={activeSubject ?? ""}
-            showAllSubjects={showAllSubjects}
-            onSelectSubject={setSelectedSubject}
-            onToggleAll={() => setShowAllSubjects((current) => !current)}
-          />
-          <StudyNote subject={activeSubject} />
-        </div>
+        <FreshClassroom />
+        <LearningAnalytics />
+        <CalendarTaskManager />
       </main>
       <DashboardFooter />
     </div>

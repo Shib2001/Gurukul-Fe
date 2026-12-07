@@ -1,17 +1,68 @@
-export const demoWeeklySummary = {
-  mcq: {
-    score: 8,
-    total: 10,
-    label: "Weekly practice",
-  },
-  lessonsLearned: 3,
-};
-
 export const demoSubjectPerformance = [
   { subject: "Maths", accuracy: 82, note: "Strong with number patterns" },
   { subject: "Science", accuracy: 76, note: "Keep exploring big ideas" },
   { subject: "English", accuracy: 91, note: "Clear, confident writing" },
 ];
+
+export const demoSubjectMarks = {
+  maths: {
+    weekly: [
+      { label: "Mon", marks: 62 },
+      { label: "Tue", marks: 70 },
+      { label: "Wed", marks: 66 },
+      { label: "Thu", marks: 78 },
+      { label: "Fri", marks: 74 },
+      { label: "Sat", marks: 85 },
+      { label: "Sun", marks: 82 },
+    ],
+    monthly: [
+      { label: "Jan", marks: 58 },
+      { label: "Feb", marks: 64 },
+      { label: "Mar", marks: 69 },
+      { label: "Apr", marks: 75 },
+      { label: "May", marks: 78 },
+      { label: "Jun", marks: 82 },
+    ],
+  },
+  science: {
+    weekly: [
+      { label: "Mon", marks: 65 },
+      { label: "Tue", marks: 70 },
+      { label: "Wed", marks: 72 },
+      { label: "Thu", marks: 68 },
+      { label: "Fri", marks: 80 },
+      { label: "Sat", marks: 74 },
+      { label: "Sun", marks: 76 },
+    ],
+    monthly: [
+      { label: "Jan", marks: 55 },
+      { label: "Feb", marks: 60 },
+      { label: "Mar", marks: 66 },
+      { label: "Apr", marks: 71 },
+      { label: "May", marks: 73 },
+      { label: "Jun", marks: 76 },
+    ],
+  },
+  english: {
+    weekly: [
+      { label: "Mon", marks: 78 },
+      { label: "Tue", marks: 82 },
+      { label: "Wed", marks: 80 },
+      { label: "Thu", marks: 86 },
+      { label: "Fri", marks: 88 },
+      { label: "Sat", marks: 84 },
+      { label: "Sun", marks: 91 },
+    ],
+    monthly: [
+      { label: "Jan", marks: 69 },
+      { label: "Feb", marks: 74 },
+      { label: "Mar", marks: 77 },
+      { label: "Apr", marks: 80 },
+      { label: "May", marks: 85 },
+      { label: "Jun", marks: 91 },
+    ],
+  },
+} as const;
 
 export const demoLessons = [
   {

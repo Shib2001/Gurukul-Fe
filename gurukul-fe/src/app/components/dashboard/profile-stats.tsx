@@ -1,35 +1,37 @@
+import { InkRevealCard } from "@/app/components/dashboard/ink-reveal-card";
+
 export function ProfileStats({
+  displayName,
   gradeLevel,
-  subjectCount,
   rollNumber,
 }: {
+  displayName: string;
   gradeLevel: string | null;
-  subjectCount: number;
   rollNumber: string;
 }) {
   return (
-    <section className="home-reveal mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4" aria-label="Your student profile">
-      <article className="flex min-h-[70px] items-center gap-3 border border-[#302d29] bg-[#fffefa] px-4 py-3 shadow-[3px_4px_0_#e7e2d7] sm:min-h-[87px] sm:px-5">
-        <span className="grid size-[37px] shrink-0 place-items-center rounded-full border border-[#292722] bg-[#f7e7a9] font-serif text-xl" aria-hidden="true">✿</span>
+    <section className="home-reveal mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Your student profile">
+      <InkRevealCard accent="#ee5d58" className="stat-ink-card flex min-h-[112px] items-center gap-3 border border-[#d5d0c5] bg-[#fffefa] px-5 py-4 shadow-[3px_4px_0_#e7e2d7] sm:px-6">
         <div className="grid min-w-0 gap-1">
-          <span className="text-[9px] font-extrabold tracking-[0.14em] text-[#777267]">YOUR GRADE</span>
-          <strong className="truncate font-serif text-[19px]">{gradeLevel ?? "—"}</strong>
+          <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#777267]">NAME</span>
+          <strong className="truncate font-serif text-[24px] leading-tight">{displayName}</strong>
+          <span className="stat-ink-underline" aria-hidden="true" />
         </div>
-      </article>
-      <article className="flex min-h-[70px] items-center gap-3 border border-[#302d29] bg-[#fffefa] px-4 py-3 shadow-[3px_4px_0_#e7e2d7] sm:min-h-[87px] sm:px-5">
-        <span className="grid size-[37px] shrink-0 place-items-center rounded-full border border-[#292722] bg-[#f8d5cf] font-serif text-xl" aria-hidden="true">✳</span>
+      </InkRevealCard>
+      <InkRevealCard accent="#f2c94c" className="stat-ink-card flex min-h-[112px] items-center gap-3 border border-[#d5d0c5] bg-[#fffefa] px-5 py-4 shadow-[3px_4px_0_#e7e2d7] sm:px-6">
         <div className="grid min-w-0 gap-1">
-          <span className="text-[9px] font-extrabold tracking-[0.14em] text-[#777267]">SUBJECTS YOU LIKE</span>
-          <strong className="truncate font-serif text-[19px]">{subjectCount}</strong>
+          <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#777267]">GRADE</span>
+          <strong className="truncate font-serif text-[24px] leading-tight">{gradeLevel ?? "—"}</strong>
+          <span className="stat-ink-underline" aria-hidden="true" />
         </div>
-      </article>
-      <article className="flex min-h-[70px] items-center gap-3 border border-[#302d29] bg-[#fffefa] px-4 py-3 shadow-[3px_4px_0_#e7e2d7] sm:min-h-[87px] sm:px-5">
-        <span className="grid size-[37px] shrink-0 place-items-center rounded-full border border-[#292722] bg-[#dce8dc] font-serif text-xl" aria-hidden="true">#</span>
+      </InkRevealCard>
+      <InkRevealCard accent="#78a18b" className="stat-ink-card flex min-h-[112px] items-center gap-3 border border-[#d5d0c5] bg-[#fffefa] px-5 py-4 shadow-[3px_4px_0_#e7e2d7] sm:px-6">
         <div className="grid min-w-0 gap-1">
-          <span className="text-[9px] font-extrabold tracking-[0.14em] text-[#777267]">YOUR ROLL NUMBER</span>
-          <strong className="truncate text-sm">{rollNumber}</strong>
+          <span className="text-[10px] font-extrabold tracking-[0.14em] text-[#777267]">ROLL NUMBER</span>
+          <strong className="truncate font-serif text-[19px] leading-tight">{rollNumber}</strong>
+          <span className="stat-ink-underline" aria-hidden="true" />
         </div>
-      </article>
+      </InkRevealCard>
     </section>
   );
 }

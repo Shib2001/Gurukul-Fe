@@ -11,6 +11,10 @@ const PencilScene = dynamic(() => import("./pencil-scene"), {
   ),
 });
 
+const BannerWriting = dynamic(() => import("./banner-writing"), {
+  ssr: false,
+});
+
 export function WelcomeHero({
   firstName,
   gradeLevel,
@@ -41,6 +45,12 @@ export function WelcomeHero({
           >
             Pick a subject <span aria-hidden="true">↗</span>
           </a>
+          <a
+            className="inline-flex min-h-[46px] items-center justify-between gap-6 border-[1.5px] border-[#292722] bg-[#ee5d58] px-4 text-[13px] font-bold text-[#fffefa] no-underline shadow-[3px_4px_0_#292722] transition duration-200 hover:-translate-y-px hover:bg-[#292722] hover:shadow-[4px_5px_0_#ee5d58] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ee5d58] motion-reduce:transition-none"
+            href="/dashboard/mcq"
+          >
+            Take an MCQ <span aria-hidden="true">↗</span>
+          </a>
           <span className="text-xs font-bold text-[#625e54]">
             {gradeLevel ? `Grade ${gradeLevel}` : "Your study space"}
           </span>
@@ -54,12 +64,14 @@ export function WelcomeHero({
       >
         <div className="absolute -z-10 aspect-square w-[205px] rounded-full border-[1.5px] border-[#292722] bg-[#f2c94c] shadow-[4px_5px_0_#292722] md:w-[min(72%,286px)]" />
         <PencilScene />
-        <span className="hero-note-sticker absolute bottom-[19%] right-[5%] z-10 rotate-2 border-[1.5px] border-[#292722] bg-[#fffefa] px-3 py-2 font-serif text-[13px] italic text-[#292722] shadow-[3px_4px_0_#ee5d58] md:bottom-[22%] md:right-[8%]">
+        <span className="absolute bottom-[19%] right-[5%] z-10 rotate-2 border-[1.5px] border-[#292722] bg-[#fffefa] px-3 py-2 font-serif text-[13px] italic text-[#292722] shadow-[3px_4px_0_#ee5d58] md:bottom-[22%] md:right-[8%]">
           ready, set, learn!
         </span>
         <span className="absolute right-[14%] top-[17%] rotate-12 text-[28px] text-[#ee5d58]" aria-hidden="true">✳</span>
         <span className="absolute bottom-[18%] left-[5%] -rotate-12 text-[40px] text-[#ee5d58]" aria-hidden="true">〰</span>
       </div>
+
+      <BannerWriting />
 
       <span className="absolute right-3 top-0 -rotate-2 bg-[#ee7066] px-2.5 py-2 text-[9px] font-extrabold tracking-[0.14em] text-[#fffefa] sm:right-6">
         ✎ TODAY’S PAGE
