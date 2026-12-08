@@ -4,11 +4,12 @@ import type { Student } from "@/services/auth-service";
 
 const navigationItems = [
   { label: "My desk", href: "/dashboard", activePage: "dashboard" },
-  { label: "My teachers", href: "/dashboard/teachers", activePage: "teachers" },
-  { label: "Study note", href: "/dashboard#study-note", activePage: null },
+  { label: "My Teachers", href: "/dashboard/teachers", activePage: "teachers" },
+  { label: "MCQ", href: "/dashboard/mcq", activePage: "mcq" },
+  { label: "Report card", href: "/dashboard#report-card", activePage: null },
 ] as const;
 
-type DashboardPage = "dashboard" | "profile" | "teachers";
+type DashboardPage = "dashboard" | "profile" | "teachers" | "mcq";
 
 type DashboardHeaderProps = {
   student: Student;
@@ -19,7 +20,7 @@ type DashboardHeaderProps = {
 
 function VoiceClassroomLabel() {
   return (
-    <div className="hidden items-center gap-2.5 border-l border-[#d5d0c5] pl-4 lg:flex">
+    <div className="hidden items-center gap-2.5 border-l border-[#d5d0c5] pl-4 xl:flex">
       <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#302d29] bg-[#f8d5cf] text-[#292722]" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" className="size-[18px]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="9" y="3" width="6" height="12" rx="3" />
@@ -45,7 +46,7 @@ export function DashboardHeader({
 
   return (
     <header className="relative z-10 w-full border-b-[1.5px] border-[#302d29] bg-[#fbfaf6]/95 backdrop-blur-md">
-      <div className="mx-auto flex min-h-[78px] w-full max-w-[1244px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-8 md:flex-nowrap md:py-0">
+      <div className="mx-auto flex min-h-[78px] w-full max-w-[1244px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-8 lg:flex-nowrap lg:py-0">
         <div className="flex min-w-0 items-center gap-4">
           <BrandLink
             className="grid w-[148px] shrink-0 content-center gap-0.5 no-underline [&>span]:whitespace-nowrap [&>span]:text-[9px] [&>span]:font-extrabold [&>span]:tracking-[0.13em] [&>span]:text-[#625e54]"
@@ -62,7 +63,7 @@ export function DashboardHeader({
         </div>
 
         <nav
-          className="order-3 flex w-full items-center justify-center gap-1 border-t border-[#e7e1d6] pt-2 md:order-none md:w-auto md:shrink-0 md:border-0 md:pt-0"
+          className="order-3 flex w-full items-center justify-center gap-1 border-t border-[#e7e1d6] pt-2 lg:order-none lg:w-auto lg:shrink-0 lg:border-0 lg:pt-0"
           aria-label="Student navigation"
         >
           {navigationItems.map((item) => {

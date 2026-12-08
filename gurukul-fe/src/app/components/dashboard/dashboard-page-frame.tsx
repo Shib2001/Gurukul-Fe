@@ -11,7 +11,7 @@ export function DashboardPageFrame({
   activePage,
   children,
 }: {
-  activePage: "dashboard" | "teachers";
+  activePage: "dashboard" | "teachers" | "mcq";
   children: (student: Student) => ReactNode;
 }) {
   const {

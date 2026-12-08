@@ -110,7 +110,7 @@ function McqPractice() {
 
 export default function McqPage() {
   return (
-    <DashboardPageFrame activePage="dashboard">
+    <DashboardPageFrame activePage="mcq">
       {() => (
         <div className="mx-auto max-w-[980px]">
           <header className="mb-6">

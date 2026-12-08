@@ -168,18 +168,35 @@ input {
 }
 
 .average-pie-slice {
+  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 220ms ease-out;
 }
 
 .ink-reveal-card[data-revealed="true"] .average-pie-slice {
-  animation: average-pie-appear 700ms cubic-bezier(0.22, 1, 0.36, 1) 850ms both;
+  animation: average-pie-appear 800ms cubic-bezier(0.22, 1, 0.36, 1) 990ms both;
 }
 
 .average-pie-interaction:hover .average-pie-slice,
 .average-pie-interaction:focus-visible .average-pie-slice {
   transform: translate(2px, 3px);
+}
+
+.average-pie-chart {
+  clip-path: circle(0 at 50% 50%);
+}
+
+.ink-reveal-card[data-revealed="true"] .average-pie-chart {
+  animation: average-pie-chart-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) 990ms both;
+}
+
+.marks-chart-svg {
+  clip-path: inset(0 100% 0 0);
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart-svg {
+  animation: analytics-plot-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) 990ms both;
 }
 
 .marks-chart__line {
@@ -188,7 +205,7 @@ input {
 }
 
 .ink-reveal-card[data-revealed="true"] .marks-chart__line {
-  animation: marks-line-draw 850ms cubic-bezier(0.22, 1, 0.36, 1) 850ms forwards;
+  animation: marks-line-draw 800ms cubic-bezier(0.22, 1, 0.36, 1) 990ms both;
 }
 
 .marks-chart__point {
@@ -196,7 +213,11 @@ input {
 }
 
 .ink-reveal-card[data-revealed="true"] .marks-chart__point {
-  animation: marks-point-appear 360ms ease-out calc(990ms + var(--point-delay, 0ms)) both;
+  animation: marks-point-appear 360ms ease-out calc(1070ms + var(--point-delay, 0ms)) both;
+}
+
+.ink-reveal-card[data-revealed="true"] .marks-chart-svg--filtered {
+  animation-delay: 0ms;
 }
 
 .ink-reveal-card[data-revealed="true"] .marks-chart-svg--filtered .marks-chart__line {
@@ -251,11 +272,21 @@ input {
 @keyframes average-pie-appear {
   from {
     opacity: 0;
-    transform: rotate(-12deg);
   }
   to {
     opacity: 1;
-    transform: rotate(0);
+  }
+}
+
+@keyframes average-pie-chart-reveal {
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+@keyframes analytics-plot-reveal {
+  to {
+    clip-path: inset(0);
   }
 }
 
@@ -272,6 +303,24 @@ input {
   to {
     opacity: 1;
   }
+}
+
+@keyframes stationery-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+.stationery-float {
+  animation: stationery-float 7.5s ease-in-out infinite;
+}
+
+.banner-eraser-mask {
+  transition: opacity 900ms ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,7 +342,13 @@ input {
   .classroom-ink-underline,
   .average-pie-slice,
   .marks-chart__point,
-  .marks-chart-point-tooltip {
+  .marks-chart-point-tooltip,
+  .stationery-float {
+    transition: none;
+    animation: none;
+  }
+
+  .banner-eraser-mask {
     transition: none;
   }
 
@@ -310,6 +365,11 @@ input {
     animation: none;
   }
 
+  .marks-chart-svg {
+    animation: none;
+    clip-path: none;
+  }
+
   .marks-chart__point {
     opacity: 1;
     animation: none;
@@ -317,6 +377,12 @@ input {
 
   .average-pie-slice {
     animation: none;
+    opacity: 1;
+  }
+
+  .average-pie-chart {
+    animation: none;
+    clip-path: none;
   }
 
   .planner-date-number::after {

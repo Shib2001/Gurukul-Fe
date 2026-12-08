@@ -167,7 +167,7 @@ function AverageRatingChart() {
           role="img"
           aria-label={`Average rating ${averageRating} out of 100`}
         >
-          <svg className="size-full" viewBox="0 0 152 152" aria-hidden="true">
+          <svg className="average-pie-chart size-full" viewBox="0 0 152 152" aria-hidden="true">
             <circle cx={center} cy={center} r={radius} fill="#e7e2d7" />
             <path
               className="average-pie-slice"
@@ -196,7 +196,7 @@ function AverageRatingChart() {
 
 export function LearningAnalytics() {
   return (
-    <section className="home-reveal mt-8" aria-labelledby="learning-analytics-title">
+    <section className="home-reveal mt-8 scroll-mt-24" aria-labelledby="learning-analytics-title" id="report-card">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="m-0 text-[10px] font-extrabold tracking-[0.18em] text-[#625e54]">YOUR PROGRESS</p>
