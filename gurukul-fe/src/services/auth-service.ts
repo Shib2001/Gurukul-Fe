@@ -3,6 +3,7 @@ if (!API_BASE_URL) {
   throw new Error("NEXT_PUBLIC_API_BASE_URL is required.");
 }
 const AUTH_PATH = `${API_BASE_URL.replace(/\/$/, "")}/api/v1/auth`;
+const API_V1_PATH = `${API_BASE_URL.replace(/\/$/, "")}/api/v1`;
 const CLASSROOM_PATH = `${API_BASE_URL.replace(/\/$/, "")}/api/v1/classroom`;
 const PLANNER_PATH = `${API_BASE_URL.replace(/\/$/, "")}/api/v1/planner`;
 const SESSION_KEY = "gurukul.auth.session";
@@ -49,6 +50,101 @@ export type ClassroomSession = {
   lesson_position: number;
   interaction_state: string;
   status: string;
+};
+
+export type AvailableSubject = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  teacher: {
+    id: string;
+    subject_id: string;
+    display_name: string;
+    description: string;
+    min_grade: number;
+    max_grade: number;
+    supported_languages: string[];
+    capabilities: string[];
+  };
+};
+
+export type QuizAttemptQuestion = {
+  id: string;
+  position: number;
+  question: string;
+  options: Array<{ id: string; text: string }>;
+  selected_option_id: string | null;
+  is_answered: boolean;
+};
+
+export type QuizAttempt = {
+  id: string;
+  subject_id: string;
+  subject_name: string;
+  grade_level: number;
+  status: string;
+  question_count: number;
+  duration_seconds: number;
+  started_at: string;
+  expires_at: string;
+  server_time: string;
+  is_expired: boolean;
+  answered_count: number;
+  score: number | null;
+  questions: QuizAttemptQuestion[];
+};
+
+export type QuizRetakeResponse = {
+  previous_attempt_id: string;
+  attempt: QuizAttempt;
+};
+
+export type QuizAnswerResponse = {
+  attempt_id: string;
+  question_id: string;
+  is_answered: boolean;
+  attempt_completed: boolean;
+  answered_count: number;
+  question_count: number;
+  score: number | null;
+};
+
+export type QuizQuestionHint = {
+  attempt_id: string;
+  question_id: string;
+  hint: string;
+};
+
+export type QuizAttemptResultQuestion = {
+  id: string;
+  position: number;
+  question: string;
+  options: Array<{ id: string; text: string }>;
+  selected_option_id: string | null;
+  correct_option_id: string;
+  is_correct: boolean | null;
+  explanation: string;
+  citations: Array<{
+    source_id: string;
+    document_id: string;
+    document_title: string;
+    page_number: number;
+    lesson_title: string | null;
+  }>;
+};
+
+export type QuizAttemptResults = {
+  attempt_id: string;
+  subject_id: string;
+  subject_name: string;
+  grade_level: number;
+  status: string;
+  completed_by_timeout: boolean;
+  score: number | null;
+  total_questions: number;
+  answered_count: number;
+  results: QuizAttemptResultQuestion[];
 };
 
 export type ClassroomCitation = {
@@ -259,20 +355,31 @@ export function clearAuthSession() {
   window.sessionStorage.removeItem(SESSION_KEY);
 }
 
-export async function refreshAuthSession() {
-  const stored = getStoredSession();
-  if (!stored) throw new AuthApiError("Please sign in again.", 401);
+let refreshRequest: Promise<AuthSession> | null = null;
 
-  try {
-    const refreshed = await request<AuthSession>("/refresh", {
-      body: { refresh_token: stored.session.refresh_token },
-    });
-    saveAuthSession(refreshed, stored.persistent);
-    return refreshed;
-  } catch (error) {
-    if (error instanceof AuthApiError && error.status === 401) clearAuthSession();
-    throw error;
-  }
+export function refreshAuthSession(): Promise<AuthSession> {
+  if (refreshRequest) return refreshRequest;
+
+  const pendingRefresh = (async () => {
+    const stored = getStoredSession();
+    if (!stored) throw new AuthApiError("Please sign in again.", 401);
+
+    try {
+      const refreshed = await request<AuthSession>("/refresh", {
+        body: { refresh_token: stored.session.refresh_token },
+      });
+      saveAuthSession(refreshed, stored.persistent);
+      return refreshed;
+    } catch (error) {
+      if (error instanceof AuthApiError && error.status === 401) clearAuthSession();
+      throw error;
+    }
+  })();
+
+  refreshRequest = pendingRefresh;
+  return pendingRefresh.finally(() => {
+    if (refreshRequest === pendingRefresh) refreshRequest = null;
+  });
 }
 
 async function authenticatedRequest<T>(path: string, options: {
@@ -287,8 +394,12 @@ async function authenticatedRequest<T>(path: string, options: {
     return await request<T>(path, { ...options, accessToken: stored.session.access_token });
   } catch (error) {
     if (!(error instanceof AuthApiError) || error.status !== 401) throw error;
-    const refreshed = await refreshAuthSession();
-    return request<T>(path, { ...options, accessToken: refreshed.access_token });
+    const latestSession = getStoredSession();
+    const accessToken = latestSession?.session.access_token === stored.session.access_token
+      ? (await refreshAuthSession()).access_token
+      : latestSession?.session.access_token;
+    if (!accessToken) throw new AuthApiError("Please sign in again.", 401);
+    return request<T>(path, { ...options, accessToken });
   }
 }
 
@@ -301,6 +412,76 @@ export function startClassroomSession(input: {
     body: input,
     basePath: CLASSROOM_PATH,
   });
+}
+
+export function getAvailableSubjects() {
+  return authenticatedRequest<AvailableSubject[]>("/subjects", {
+    method: "GET",
+    basePath: API_V1_PATH,
+  });
+}
+
+export function startQuizAttempt(input: {
+  subject_id: string;
+  grade_level: number;
+  question_count: number;
+}) {
+  return authenticatedRequest<QuizAttempt>("/quiz/attempts", {
+    method: "POST",
+    body: input,
+    basePath: API_V1_PATH,
+  });
+}
+
+export function getQuizAttempt(attemptId: string) {
+  return authenticatedRequest<QuizAttempt>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}`,
+    { method: "GET", basePath: API_V1_PATH },
+  );
+}
+
+export function submitQuizAttempt(
+  attemptId: string,
+  input: {
+    answers: Array<{ question_id: string; option_id: string }>;
+    timed_out: boolean;
+  },
+) {
+  return authenticatedRequest<QuizAttemptResults>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}/submit`,
+    { method: "POST", body: input, basePath: API_V1_PATH },
+  );
+}
+
+export function retakeQuizAttempt(attemptId: string, input: { question_count: number }) {
+  return authenticatedRequest<QuizRetakeResponse>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}/retake`,
+    { method: "POST", body: input, basePath: API_V1_PATH },
+  );
+}
+
+export function submitQuizAnswer(
+  attemptId: string,
+  input: { question_id: string; option_id: string },
+) {
+  return authenticatedRequest<QuizAnswerResponse>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}/answers`,
+    { method: "POST", body: input, basePath: API_V1_PATH },
+  );
+}
+
+export function getQuizAttemptResults(attemptId: string) {
+  return authenticatedRequest<QuizAttemptResults>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}/results`,
+    { method: "GET", basePath: API_V1_PATH },
+  );
+}
+
+export function getQuizQuestionHint(attemptId: string, questionId: string) {
+  return authenticatedRequest<QuizQuestionHint>(
+    `/quiz/attempts/${encodeURIComponent(attemptId)}/questions/${encodeURIComponent(questionId)}/hint`,
+    { method: "POST", basePath: API_V1_PATH },
+  );
 }
 
 export function getClassroomSessionHistory(sessionId: string) {

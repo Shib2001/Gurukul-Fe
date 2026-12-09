@@ -323,6 +323,22 @@ input {
   transition: opacity 900ms ease-in-out;
 }
 
+.subject-card-emblem {
+  border-radius: 50% 44% 50% 42%;
+}
+
+.group:hover .subject-card-emblem {
+  border-radius: 42% 50% 43% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-card-emblem,
+  .group:hover .subject-card-emblem {
+    transition: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ink-reveal-card__trace rect,
   .ink-reveal-card[data-revealed="true"] .ink-reveal-card__trace rect {
