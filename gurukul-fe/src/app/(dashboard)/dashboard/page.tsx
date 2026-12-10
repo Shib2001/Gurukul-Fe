@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { FallingLeaves } from "falling-leaves/react";
 import { DashboardFooter } from "@/app/components/dashboard/dashboard-footer";
 import { DashboardHeader } from "@/app/components/dashboard/dashboard-header";
 import { CalendarTaskManager } from "@/app/components/dashboard/calendar-task-manager";
@@ -111,31 +112,46 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
+      className="relative isolate min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
       ref={pageRef}
     >
-      <a className="fixed left-3 top-3 z-50 -translate-y-[160%] bg-[#292722] px-4 py-2.5 text-[#fffefa] focus:translate-y-0" href="#main-content">
-        Skip to content
-      </a>
-      <DashboardHeader student={student} isSigningOut={isSigningOut} onSignOut={signOut} />
+      <FallingLeaves
+        fullScreen
+        count={60}
+        size={[12, 23]}
+        speed={[0.35, 0.75]}
+        wind={[-0.2, 0.45]}
+        sway={[0.35, 0.8]}
+        rotationSpeed={[-0.7, 0.7]}
+        colors={["#ee5d58", "#f2c94c", "#c96b42", "#a94c3e"]}
+        opacity={0.5}
+        zIndex={20}
+        respectReducedMotion
+      />
+      <div className="relative z-[2]">
+        <a className="fixed left-3 top-3 z-50 -translate-y-[160%] bg-[#292722] px-4 py-2.5 text-[#fffefa] focus:translate-y-0" href="#main-content">
+          Skip to content
+        </a>
+        <DashboardHeader student={student} isSigningOut={isSigningOut} onSignOut={signOut} />
 
-      <main className="mx-auto w-full max-w-[1244px] px-4 pt-6 sm:px-8 sm:pt-9" id="main-content">
-        {logoutError && (
-          <p className="mb-5 border-l-[3px] border-[#ee5d58] bg-[#fff3ef] px-4 py-3 text-[13px] text-[#5b332f]" role="alert">
-            {logoutError} <Link className="ml-2 font-bold text-[#292722] underline" href="/login">Continue</Link>
-          </p>
-        )}
-        <WelcomeHero firstName={firstName} gradeLevel={student.grade_level} />
-        <ProfileStats
-          displayName={student.display_name}
-          gradeLevel={student.grade_level}
-          rollNumber={student.roll_number}
-        />
-        <FreshClassroom />
-        <LearningAnalytics />
-        <CalendarTaskManager />
-      </main>
-      <DashboardFooter />
+        <main className="mx-auto w-full max-w-[1244px] px-4 pt-6 sm:px-8 sm:pt-9" id="main-content">
+          {logoutError && (
+            <p className="mb-5 border-l-[3px] border-[#ee5d58] bg-[#fff3ef] px-4 py-3 text-[13px] text-[#5b332f]" role="alert">
+              {logoutError} <Link className="ml-2 font-bold text-[#292722] underline" href="/login">Continue</Link>
+            </p>
+          )}
+          <WelcomeHero firstName={firstName} gradeLevel={student.grade_level} />
+          <ProfileStats
+            displayName={student.display_name}
+            gradeLevel={student.grade_level}
+            rollNumber={student.roll_number}
+          />
+          <FreshClassroom />
+          <LearningAnalytics />
+          <CalendarTaskManager />
+        </main>
+        <DashboardFooter />
+      </div>
     </div>
   );
 }

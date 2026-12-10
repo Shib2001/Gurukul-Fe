@@ -229,12 +229,16 @@ async function request<T>(
     body?: unknown;
     accessToken?: string;
     basePath?: string;
+    responseType?: "json" | "blob";
+    signal?: AbortSignal;
   } = {},
 ): Promise<T> {
   const response = await fetch(`${options.basePath ?? AUTH_PATH}${path}`, {
     method: options.method ?? "POST",
+    signal: options.signal,
     headers: {
       "Content-Type": "application/json",
+      Accept: options.responseType === "blob" ? "audio/mpeg" : "application/json",
       ...(options.accessToken
         ? { Authorization: `Bearer ${options.accessToken}` }
         : {}),
@@ -245,6 +249,9 @@ async function request<T>(
   });
 
   if (response.status === 204) return undefined as T;
+  if (response.ok && options.responseType === "blob") {
+    return await response.blob() as T;
+  }
 
   let payload: ApiEnvelope<T> | T | ApiErrorEnvelope;
   try {
@@ -386,6 +393,8 @@ async function authenticatedRequest<T>(path: string, options: {
   method?: string;
   body?: unknown;
   basePath?: string;
+  responseType?: "json" | "blob";
+  signal?: AbortSignal;
 } = {}): Promise<T> {
   const stored = getStoredSession();
   if (!stored) throw new AuthApiError("Please sign in again.", 401);
@@ -403,13 +412,22 @@ async function authenticatedRequest<T>(path: string, options: {
   }
 }
 
-export function startClassroomSession(input: {
+async function getRequiredProfileGradeLevel() {
+  const { grade_level } = await getCurrentStudent();
+  const gradeLevel = Number(grade_level);
+  if (!grade_level || !Number.isInteger(gradeLevel) || gradeLevel < 1 || gradeLevel > 10) {
+    throw new AuthApiError("Set a valid grade from 1 to 10 in your profile before starting.", 400);
+  }
+  return gradeLevel;
+}
+
+export async function startClassroomSession(input: {
   subject: ClassroomSubject;
-  grade_level: string;
 }) {
+  const gradeLevel = await getRequiredProfileGradeLevel();
   return authenticatedRequest<ClassroomSession>("/sessions", {
     method: "POST",
-    body: input,
+    body: { ...input, grade_level: String(gradeLevel) },
     basePath: CLASSROOM_PATH,
   });
 }
@@ -421,14 +439,14 @@ export function getAvailableSubjects() {
   });
 }
 
-export function startQuizAttempt(input: {
+export async function startQuizAttempt(input: {
   subject_id: string;
-  grade_level: number;
   question_count: number;
 }) {
+  const gradeLevel = await getRequiredProfileGradeLevel();
   return authenticatedRequest<QuizAttempt>("/quiz/attempts", {
     method: "POST",
-    body: input,
+    body: { ...input, grade_level: gradeLevel },
     basePath: API_V1_PATH,
   });
 }
@@ -499,6 +517,38 @@ export function sendClassroomMessage(
     `/sessions/${encodeURIComponent(sessionId)}/messages`,
     { method: "POST", body: input, basePath: CLASSROOM_PATH },
   );
+}
+
+export async function getClassroomTeacherVoice(
+  text: string,
+  signal?: AbortSignal,
+) {
+  await getCurrentStudent();
+  const stored = getStoredSession();
+  if (!stored) throw new AuthApiError("Please sign in again.", 401);
+
+  const response = await fetch("/api/classroom/voice", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${stored.session.access_token}`,
+    },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+
+  if (!response.ok) {
+    let message = `Could not generate teacher audio (HTTP ${response.status}).`;
+    try {
+      const payload = await response.json() as { error?: string };
+      if (payload.error) message = payload.error;
+    } catch {
+      // Keep the useful status-based error when the route returns no JSON.
+    }
+    throw new AuthApiError(message, response.status);
+  }
+
+  return response.blob();
 }
 
 export function answerClassroomMcq(

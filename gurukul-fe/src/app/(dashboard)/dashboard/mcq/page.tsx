@@ -210,14 +210,13 @@ export default function McqPage() {
   async function beginQuiz(event: FormEvent<HTMLFormElement>, student: Student) {
     event.preventDefault();
     const count = Number(questionCount);
-    const gradeLevel = Number(student.grade_level);
     if (!selectedSubject || selectedSubject.disabled) return;
     if (!Number.isInteger(count) || count < 1 || count > 10) {
       setAttemptError("Choose between 1 and 10 questions.");
       return;
     }
-    if (!Number.isInteger(gradeLevel) || gradeLevel < 1) {
-      setAttemptError("Add a valid grade to your profile before starting a quiz.");
+    if (!student.grade_level || !/^\d+$/.test(student.grade_level) || Number(student.grade_level) < 1 || Number(student.grade_level) > 10) {
+      setAttemptError("Add a valid grade from 1 to 10 to your profile before starting a quiz.");
       return;
     }
 
@@ -226,7 +225,6 @@ export default function McqPage() {
     try {
       const createdAttempt = await startQuizAttempt({
         subject_id: selectedSubject.id,
-        grade_level: gradeLevel,
         question_count: count,
       });
       router.push(`/dashboard/mcq/${encodeURIComponent(createdAttempt.id)}`);

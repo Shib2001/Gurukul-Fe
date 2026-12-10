@@ -12,6 +12,7 @@ import { DashboardPageFrame } from "@/app/components/dashboard/dashboard-page-fr
 import { demoTeachers } from "@/app/data/dashboard-demo-data";
 import {
   answerClassroomMcq,
+  getClassroomTeacherVoice,
   getClassroomSessionHistory,
   sendClassroomMessage,
   startClassroomSession,
@@ -32,6 +33,7 @@ type ChatMessage = {
   citations: ClassroomMessage["citations"];
   mcqs: ClassroomMessage["mcqs"];
   status?: "sending" | "failed" | "sent";
+  autoPlayVoice?: boolean;
 };
 
 type PendingMessage = {
@@ -84,6 +86,196 @@ function FormattedMessage({ content }: { content: string }) {
           </p>
         );
       })}
+    </div>
+  );
+}
+
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0?: { transcript: string };
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechRecognitionErrorLike = {
+  error: string;
+};
+
+type BrowserSpeechRecognition = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type BrowserSpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: BrowserSpeechRecognitionConstructor;
+  webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
+};
+
+function TeacherAudioPlayer({
+  teacherName,
+  text,
+  autoPlay,
+  activeAudioRef,
+}: {
+  teacherName: string;
+  text: string;
+  autoPlay: boolean;
+  activeAudioRef: { current: HTMLAudioElement | null };
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [voiceRequestAttempt, setVoiceRequestAttempt] = useState(0);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    let isCanceled = false;
+    let audio: HTMLAudioElement | null = null;
+    let requestTimeout: number | null = null;
+    const requestController = new AbortController();
+
+    function releaseAudio() {
+      if (!audio) return;
+      audio.onended = null;
+      audio.onpause = null;
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      if (activeAudioRef.current === audio) activeAudioRef.current = null;
+      if (audioRef.current === audio) audioRef.current = null;
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = null;
+      }
+    }
+
+    async function fetchAndPlayAudio() {
+      setIsLoading(true);
+      setError("");
+
+      try {
+        requestTimeout = window.setTimeout(() => requestController.abort(), 45_000);
+        const blob = await getClassroomTeacherVoice(text, requestController.signal);
+        if (!blob.size || (blob.type && !blob.type.startsWith("audio/"))) {
+          throw new Error("OpenRouter returned empty audio or an unsupported format.");
+        }
+        if (isCanceled) return;
+
+        const audioUrl = URL.createObjectURL(blob);
+        audioUrlRef.current = audioUrl;
+        const player = new Audio(audioUrl);
+        audio = player;
+        player.preload = "auto";
+        audioRef.current = player;
+        const previousAudio = activeAudioRef.current;
+        activeAudioRef.current = player;
+        previousAudio?.pause();
+        player.onended = () => {
+          if (activeAudioRef.current === player) activeAudioRef.current = null;
+          player.currentTime = 0;
+          setIsPlaying(false);
+        };
+        player.onpause = () => {
+          if (activeAudioRef.current !== player) {
+            releaseAudio();
+            setIsPlaying(false);
+          }
+        };
+        try {
+          await player.play();
+          if (!isCanceled) setIsPlaying(true);
+        } catch (playError) {
+          if (playError instanceof DOMException && playError.name === "NotAllowedError") {
+            setError("Audio is ready. Press Listen to play the teacher's voice.");
+          } else {
+            throw playError;
+          }
+        }
+      } catch (requestError) {
+        releaseAudio();
+        if (!isCanceled) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Could not generate the teacher's OpenRouter voice. Please try again.",
+          );
+        }
+      } finally {
+        if (requestTimeout !== null) window.clearTimeout(requestTimeout);
+        if (!isCanceled) setIsLoading(false);
+      }
+    }
+
+    void fetchAndPlayAudio();
+    return () => {
+      isCanceled = true;
+      requestController.abort();
+      if (requestTimeout !== null) window.clearTimeout(requestTimeout);
+      releaseAudio();
+    };
+  }, [
+    activeAudioRef,
+    autoPlay,
+    text,
+    voiceRequestAttempt,
+  ]);
+
+  if (!autoPlay) return null;
+
+  async function listen() {
+    const audio = audioRef.current;
+    if (!audio) {
+      setVoiceRequestAttempt((attempt) => attempt + 1);
+      return;
+    }
+
+    activeAudioRef.current?.pause();
+    activeAudioRef.current = audio;
+    setError("");
+    try {
+      await audio.play();
+      setIsPlaying(true);
+    } catch {
+      setError("Your browser blocked playback. Press Listen again to try.");
+    }
+  }
+
+  return (
+    <div className="mt-3 grid justify-items-start gap-2">
+      {isLoading && (
+        <p className="m-0 text-[10px] text-[#777267]" role="status">
+          Creating teacher voice with OpenRouter…
+        </p>
+      )}
+      {isPlaying && (
+        <p className="m-0 text-[10px] text-[#55745e]" role="status">
+          {teacherName} is speaking. Please listen carefully.
+        </p>
+      )}
+      {!isLoading && !isPlaying && (
+        <button
+          className="min-h-8 border border-[#d5d0c5] bg-[#fbfaf6] px-2.5 text-[10px] font-bold text-[#292722] transition-colors hover:border-[#78a18b] hover:bg-[#eaf1e9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ee5d58]"
+          type="button"
+          onClick={() => void listen()}
+        >
+          Listen
+        </button>
+      )}
+      {error && <p className="m-0 text-[10px] text-[#9b3b34]" role="alert">{error}</p>}
     </div>
   );
 }
@@ -247,8 +439,14 @@ function TeacherClassroom({
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [messageError, setMessageError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const [speechPreview, setSpeechPreview] = useState("");
+  const [speechError, setSpeechError] = useState("");
   const [isReplying, setIsReplying] = useState(false);
   const [messagesRef] = useAutoAnimate<HTMLDivElement>({ duration: 220 });
+  const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const finalSpeechTranscriptRef = useRef("");
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const sessionTeacherName = session?.teacher_name.trim() || teacher.name;
   const sessionSubject = session?.subject ?? teacher.subject;
   const sessionLessonTopic = session?.lesson_topic.trim() || "current lesson";
@@ -271,7 +469,6 @@ function TeacherClassroom({
     if (!pendingStartRef.current) {
       pendingStartRef.current = startClassroomSession({
         subject,
-        grade_level: gradeLevel,
       });
     }
 
@@ -323,6 +520,12 @@ function TeacherClassroom({
     };
   }, [session, historyAttempt]);
 
+  useEffect(() => () => {
+    speechRecognitionRef.current?.abort();
+    activeAudioRef.current?.pause();
+    activeAudioRef.current = null;
+  }, []);
+
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -365,7 +568,7 @@ function TeacherClassroom({
         ...current.map((message) => (
           message.id === pending.id ? { ...message, status: "sent" as const } : message
         )),
-        toChatMessage(response),
+        { ...toChatMessage(response), autoPlayVoice: true },
       ]);
       if (pending.clearDraftOnSuccess) {
         setDraft((current) => current.trim() === pending.message ? "" : current);
@@ -385,7 +588,7 @@ function TeacherClassroom({
 
   function queueMessage(message: string, clearDraftOnSuccess: boolean) {
     const text = message.trim();
-    if (!session || isLoadingHistory || historyError || hasUnansweredMcqs || !text || isReplying) return;
+    if (!session || isLoadingHistory || historyError || hasUnansweredMcqs || !text || isReplying || isListening) return;
 
     const previousPending = pendingMessageRef.current;
     const pending = {
@@ -444,6 +647,77 @@ function TeacherClassroom({
     setHistoryError(null);
     setIsLoadingHistory(true);
     setHistoryAttempt((attempt) => attempt + 1);
+  }
+
+  function startVoiceInput() {
+    const speechWindow = window as SpeechRecognitionWindow;
+    const SpeechRecognition =
+      speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setSpeechError("Voice input is not supported in this browser. You can type your question instead.");
+      return;
+    }
+
+    setSpeechError("");
+    setSpeechPreview("");
+    finalSpeechTranscriptRef.current = "";
+    const recognition = new SpeechRecognition();
+    recognition.lang = navigator.language || "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      let interimTranscript = "";
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        const transcript = result?.[0]?.transcript ?? "";
+        if (result?.isFinal) {
+          finalSpeechTranscriptRef.current += `${finalSpeechTranscriptRef.current ? " " : ""}${transcript.trim()}`;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+      setSpeechPreview(
+        [finalSpeechTranscriptRef.current, interimTranscript.trim()].filter(Boolean).join(" "),
+      );
+    };
+    recognition.onerror = (event) => {
+      setSpeechError(
+        event.error === "not-allowed"
+          ? "Microphone access was denied. Allow microphone access or type your question."
+          : event.error === "no-speech"
+            ? "No speech was detected. Try again or type your question."
+            : "Voice recognition failed. Please try again or type your question.",
+      );
+      setIsListening(false);
+    };
+    recognition.onend = () => {
+      setIsListening(false);
+      if (speechRecognitionRef.current === recognition) {
+        speechRecognitionRef.current = null;
+      }
+      const transcript = finalSpeechTranscriptRef.current.trim();
+      setSpeechPreview("");
+      if (transcript) {
+        setDraft((current) => [current.trim(), transcript].filter(Boolean).join(" "));
+      }
+    };
+    speechRecognitionRef.current = recognition;
+    setIsListening(true);
+    try {
+      recognition.start();
+    } catch {
+      speechRecognitionRef.current = null;
+      setIsListening(false);
+      setSpeechError("Could not start voice recognition. Check microphone access and try again.");
+    }
+  }
+
+  function toggleVoiceInput() {
+    if (isListening) {
+      speechRecognitionRef.current?.stop();
+      return;
+    }
+    startVoiceInput();
   }
 
   function handleMcqAnswered(result: ClassroomMcqAnswerResult) {
@@ -672,6 +946,17 @@ function TeacherClassroom({
                       </p>
                     )}
                     <FormattedMessage content={message.text} />
+                    {message.role === "teacher" &&
+                      session &&
+                      !message.id.startsWith("local-") &&
+                      message.autoPlayVoice === true && (
+                        <TeacherAudioPlayer
+                          activeAudioRef={activeAudioRef}
+                          autoPlay={message.autoPlayVoice === true}
+                          text={message.text}
+                          teacherName={sessionTeacherName}
+                        />
+                      )}
                     {((message.citations?.length ?? 0) > 0 || (message.mcqs?.length ?? 0) > 0) && (
                       <p className="mb-0 mt-2 border-t border-[#e7e2d7] pt-2 text-[9px] font-semibold text-[#777267]">
                         {(message.citations?.length ?? 0) > 0 && `${message.citations?.length} ${message.citations?.length === 1 ? "reference" : "references"}`}
@@ -772,6 +1057,16 @@ function TeacherClassroom({
                 </button>
               </div>
             )}
+            {speechPreview && (
+              <p className="mb-2 border-l-2 border-[#78a18b] bg-[#fffefa]/80 px-3 py-2 text-[10px] leading-relaxed text-[#292722]" aria-live="polite">
+                {isListening ? "Listening: " : "Recognized: "}{speechPreview}
+              </p>
+            )}
+            {speechError && (
+              <p className="mb-2 border-l-2 border-[#c54a45] bg-[#fff0ef] px-3 py-2 text-[10px] leading-relaxed text-[#5b332f]" role="alert">
+                {speechError}
+              </p>
+            )}
             <div className="flex items-end gap-2">
               <textarea
                 className="min-h-12 flex-1 resize-y border-[1.5px] border-[#805532] bg-[#fffefa] px-3 py-2.5 text-[13px] text-[#292722] outline-none transition focus:border-[#ee5d58] focus-visible:ring-2 focus-visible:ring-[#ee5d58]/30"
@@ -785,9 +1080,19 @@ function TeacherClassroom({
                 disabled={!session || isStartingSession || isLoadingHistory || Boolean(historyError) || hasUnansweredMcqs || isReplying}
               />
               <button
+                className={`inline-flex min-h-12 shrink-0 items-center gap-2 border-[1.5px] px-3 text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ee5d58] disabled:cursor-not-allowed disabled:opacity-50 ${isListening ? "border-[#c54a45] bg-[#fff0ef] text-[#8e3d37]" : "border-[#805532] bg-[#fffefa] text-[#292722] hover:bg-[#fff0b8]"}`}
+                type="button"
+                aria-pressed={isListening}
+                disabled={!session || isStartingSession || isLoadingHistory || Boolean(historyError) || hasUnansweredMcqs || isReplying}
+                onClick={toggleVoiceInput}
+              >
+                <span aria-hidden="true">{isListening ? "■" : "🎙"}</span>
+                {isListening ? "Stop" : "Speak"}
+              </button>
+              <button
                 className="inline-flex min-h-12 shrink-0 items-center gap-2 border-[1.5px] border-[#292722] bg-[#292722] px-4 text-xs font-bold text-[#fffefa] shadow-[2px_3px_0_#ee7066] transition hover:-translate-y-px hover:bg-[#ee5d58] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ee5d58] disabled:cursor-not-allowed disabled:opacity-50"
                 type="submit"
-                disabled={!session || isStartingSession || isLoadingHistory || Boolean(historyError) || hasUnansweredMcqs || !draft.trim() || isReplying}
+                disabled={!session || isStartingSession || isLoadingHistory || Boolean(historyError) || hasUnansweredMcqs || !draft.trim() || isReplying || isListening}
               >
                 {isReplying ? "Sending…" : "Send"} <span aria-hidden="true">↗</span>
               </button>
