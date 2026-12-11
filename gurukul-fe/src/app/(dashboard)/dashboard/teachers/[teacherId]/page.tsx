@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -16,6 +16,7 @@ import {
   getClassroomSessionHistory,
   sendClassroomMessage,
   startClassroomSession,
+  type ClassroomTeacherVoiceRole,
   type ClassroomMcqAnswerResult,
   type ClassroomMessage,
   type ClassroomMcq,
@@ -130,24 +131,30 @@ type SpeechRecognitionWindow = Window & {
 
 function TeacherAudioPlayer({
   teacherName,
+  voiceRole,
   text,
   autoPlay,
   activeAudioRef,
+  onAutoPlayStart,
 }: {
   teacherName: string;
+  voiceRole: ClassroomTeacherVoiceRole;
   text: string;
   autoPlay: boolean;
   activeAudioRef: { current: HTMLAudioElement | null };
+  onAutoPlayStart?: () => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
+  const autoPlayOnMountRef = useRef(autoPlay);
   const [isLoading, setIsLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [voiceRequestAttempt, setVoiceRequestAttempt] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!autoPlay) return;
+    if (!autoPlayOnMountRef.current) return;
+    onAutoPlayStart?.();
     let isCanceled = false;
     let audio: HTMLAudioElement | null = null;
     let requestTimeout: number | null = null;
@@ -174,7 +181,7 @@ function TeacherAudioPlayer({
 
       try {
         requestTimeout = window.setTimeout(() => requestController.abort(), 45_000);
-        const blob = await getClassroomTeacherVoice(text, requestController.signal);
+        const blob = await getClassroomTeacherVoice(text, voiceRole, requestController.signal);
         if (!blob.size || (blob.type && !blob.type.startsWith("audio/"))) {
           throw new Error("OpenRouter returned empty audio or an unsupported format.");
         }
@@ -234,9 +241,10 @@ function TeacherAudioPlayer({
     };
   }, [
     activeAudioRef,
-    autoPlay,
     text,
+    voiceRole,
     voiceRequestAttempt,
+    onAutoPlayStart,
   ]);
 
   if (!autoPlay) return null;
@@ -432,6 +440,12 @@ function TeacherClassroom({
   const classroomRef = useRef<HTMLElement>(null);
   const pendingStartRef = useRef<Promise<ClassroomSession> | null>(null);
   const pendingMessageRef = useRef<PendingMessage | null>(null);
+  const shouldSpeakInitialTeacherMessageRef = useRef(true);
+  const [shouldSpeakFallbackWelcome, setShouldSpeakFallbackWelcome] = useState(false);
+  const markInitialTeacherVoiceStarted = useCallback(() => {
+    shouldSpeakInitialTeacherMessageRef.current = false;
+    setShouldSpeakFallbackWelcome(false);
+  }, []);
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [session, setSession] = useState<ClassroomSession | null>(null);
   const [isStartingSession, setIsStartingSession] = useState(Boolean(studentGradeLevel?.trim()));
@@ -507,7 +521,18 @@ function TeacherClassroom({
     getClassroomSessionHistory(session.id).then(
       (history) => {
         if (!isCurrent) return;
-        setMessages(history.map(toChatMessage));
+        const initialTeacherMessageIndex = shouldSpeakInitialTeacherMessageRef.current
+          ? history.findIndex((message) => message.role === "teacher")
+          : -1;
+        if (initialTeacherMessageIndex >= 0) {
+          shouldSpeakInitialTeacherMessageRef.current = false;
+        } else if (shouldSpeakInitialTeacherMessageRef.current && history.length === 0) {
+          setShouldSpeakFallbackWelcome(true);
+        }
+        setMessages(history.map((message, index) => ({
+          ...toChatMessage(message),
+          ...(index === initialTeacherMessageIndex ? { autoPlayVoice: true } : {}),
+        })));
         setHistoryError(null);
         setIsLoadingHistory(false);
       },
@@ -637,6 +662,8 @@ function TeacherClassroom({
   function retryStartSession() {
     pendingStartRef.current = null;
     pendingMessageRef.current = null;
+    shouldSpeakInitialTeacherMessageRef.current = true;
+    setShouldSpeakFallbackWelcome(false);
     setSession(null);
     setMessages([]);
     setSessionError(null);
@@ -926,6 +953,18 @@ function TeacherClassroom({
                   <p className="mb-0 mt-1.5 text-[13px] leading-relaxed text-[#292722]">
                     Welcome to class, {studentName}! Your lesson is {session?.lesson_topic} (lesson {session?.lesson_position}).
                   </p>
+                  <TeacherAudioPlayer
+                    activeAudioRef={activeAudioRef}
+                    autoPlay={shouldSpeakFallbackWelcome}
+                    text={`Welcome to class, ${studentName}! Your lesson is ${session.lesson_topic} (lesson ${session.lesson_position}).`}
+                    teacherName={sessionTeacherName}
+                    voiceRole={teacher.id === "science"
+                      ? "science_teacher"
+                      : teacher.id === "english"
+                        ? "english_teacher"
+                        : "teacher"}
+                    onAutoPlayStart={markInitialTeacherVoiceStarted}
+                  />
                 </article>
               )}
               {messages.map((message) => (
@@ -960,6 +999,11 @@ function TeacherClassroom({
                           autoPlay={message.autoPlayVoice === true}
                           text={message.text}
                           teacherName={sessionTeacherName}
+                          voiceRole={teacher.id === "science"
+                            ? "science_teacher"
+                            : teacher.id === "english"
+                              ? "english_teacher"
+                              : "teacher"}
                         />
                       )}
                     {((message.citations?.length ?? 0) > 0 || (message.mcqs?.length ?? 0) > 0) && (

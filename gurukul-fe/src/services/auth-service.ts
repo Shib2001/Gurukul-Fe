@@ -215,6 +215,7 @@ export type PlannerCalendarEvent = {
 };
 
 type ClassroomSubject = "Mathematics" | "Science" | "English";
+export type ClassroomTeacherVoiceRole = "teacher" | "science_teacher" | "english_teacher";
 
 export class AuthApiError extends Error {
   constructor(message: string, public readonly status: number) {
@@ -532,7 +533,7 @@ export function sendClassroomMessage(
 
 async function getOpenRouterVoice(
   text: string,
-  speechRole: "teacher" | "quiz" | "welcome",
+  speechRole: "teacher" | "science_teacher" | "english_teacher" | "quiz" | "welcome",
   signal?: AbortSignal,
 ) {
   await getCurrentStudent();
@@ -563,8 +564,12 @@ async function getOpenRouterVoice(
   return response.blob();
 }
 
-export function getClassroomTeacherVoice(text: string, signal?: AbortSignal) {
-  return getOpenRouterVoice(text, "teacher", signal);
+export function getClassroomTeacherVoice(
+  text: string,
+  speechRole: ClassroomTeacherVoiceRole = "teacher",
+  signal?: AbortSignal,
+) {
+  return getOpenRouterVoice(text, speechRole, signal);
 }
 
 export function getQuizNarrationVoice(text: string, signal?: AbortSignal) {

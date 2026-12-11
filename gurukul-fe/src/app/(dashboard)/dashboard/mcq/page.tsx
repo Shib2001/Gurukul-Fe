@@ -87,7 +87,7 @@ function toSubjectCard(subject: AvailableSubject): SubjectCardData {
     teacherName: subject.teacher.display_name,
     minGrade: subject.teacher.min_grade,
     maxGrade: subject.teacher.max_grade,
-    disabled: ["science", "english"].includes(subject.slug.toLowerCase()),
+    disabled: false,
   };
 }
 

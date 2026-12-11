@@ -2,6 +2,8 @@ const MAX_SPEECH_TEXT_LENGTH = 12_000;
 const TTS_MODEL = "mistralai/voxtral-mini-tts-2603";
 const TTS_VOICES = {
   teacher: "en_paul_neutral",
+  science_teacher: "gb_jane_curious",
+  english_teacher: "gb_oliver_neutral",
   quiz: "gb_jane_curious",
   welcome: "gb_jane_curious",
 } as const;
@@ -36,8 +38,14 @@ export async function POST(request: Request) {
     return jsonError("Speech text is required.", 400);
   }
   const speechRole = "speech_role" in input ? input.speech_role : "teacher";
-  if (speechRole !== "teacher" && speechRole !== "quiz" && speechRole !== "welcome") {
-    return jsonError("Speech role must be teacher, quiz, or welcome.", 400);
+  if (
+    speechRole !== "teacher" &&
+    speechRole !== "science_teacher" &&
+    speechRole !== "english_teacher" &&
+    speechRole !== "quiz" &&
+    speechRole !== "welcome"
+  ) {
+    return jsonError("Speech role must be teacher, science_teacher, english_teacher, quiz, or welcome.", 400);
   }
   const text = input.text.trim();
   if (!text || text.length > MAX_SPEECH_TEXT_LENGTH) {
