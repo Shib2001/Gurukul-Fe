@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { DashboardFallingLeaves } from "@/app/components/dashboard/dashboard-falling-leaves";
 import { DashboardFooter } from "@/app/components/dashboard/dashboard-footer";
 import { DashboardHeader } from "@/app/components/dashboard/dashboard-header";
 import { useHomeDashboard } from "@/app/hooks/use-home-dashboard";
@@ -274,6 +275,7 @@ function ProfileEditor({
 
   return (
     <div className="min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]" ref={profileRef}>
+      <DashboardFallingLeaves />
       <a className="fixed left-3 top-3 z-50 -translate-y-[160%] bg-[#292722] px-4 py-2.5 text-[#fffefa] focus:translate-y-0" href="#main-content">
         Skip to content
       </a>

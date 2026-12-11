@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { DashboardFooter } from "@/app/components/dashboard/dashboard-footer";
+import { DashboardFallingLeaves } from "@/app/components/dashboard/dashboard-falling-leaves";
 import { DashboardHeader } from "@/app/components/dashboard/dashboard-header";
 import { useHomeDashboard } from "@/app/hooks/use-home-dashboard";
 import type { Student } from "@/services/auth-service";
@@ -10,9 +11,11 @@ import type { Student } from "@/services/auth-service";
 export function DashboardPageFrame({
   activePage,
   children,
+  showFallingLeaves = false,
 }: {
   activePage: "dashboard" | "teachers" | "mcq";
   children: (student: Student) => ReactNode;
+  showFallingLeaves?: boolean;
 }) {
   const {
     student,
@@ -52,6 +55,7 @@ export function DashboardPageFrame({
 
   return (
     <div className="min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]">
+      {showFallingLeaves && <DashboardFallingLeaves />}
       <a className="fixed left-3 top-3 z-50 -translate-y-[160%] bg-[#292722] px-4 py-2.5 text-[#fffefa] focus:translate-y-0" href="#main-content">
         Skip to content
       </a>

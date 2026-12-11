@@ -12,7 +12,7 @@ import {
   AuthTextField,
 } from "@/app/components/auth/auth-ui";
 import { useAuthSearch } from "@/app/hooks/use-auth-location";
-import { loginStudent, saveAuthSession } from "@/services/auth-service";
+import { loginStudent, markLoginWelcomePending, saveAuthSession } from "@/services/auth-service";
 import { getErrorMessage } from "@/utils/get-error-message";
 
 export default function LoginPage() {
@@ -34,6 +34,7 @@ export default function LoginPage() {
         password: String(formData.get("password")),
       });
       saveAuthSession(session, formData.get("remember") === "on");
+      markLoginWelcomePending();
       router.push("/dashboard");
     } catch (submitError) {
       setError(getErrorMessage(submitError, "Something went wrong. Please try again."));

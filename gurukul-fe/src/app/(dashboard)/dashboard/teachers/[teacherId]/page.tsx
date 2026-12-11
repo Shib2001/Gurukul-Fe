@@ -43,6 +43,11 @@ type PendingMessage = {
   clearDraftOnSuccess: boolean;
 };
 
+type ClassroomTeacher = Extract<
+  (typeof demoTeachers)[number],
+  { id: "maths" | "science" | "english" }
+>;
+
 function toChatMessage(message: ClassroomMessage): ChatMessage {
   return {
     id: message.id,
@@ -420,7 +425,7 @@ function TeacherClassroom({
   studentName,
   studentGradeLevel,
 }: {
-  teacher: (typeof demoTeachers)[number];
+  teacher: ClassroomTeacher;
   studentName: string;
   studentGradeLevel: string | null;
 }) {
@@ -1128,7 +1133,9 @@ function TeacherChatRoute({
   }
   return (
     <section className="mx-auto max-w-[520px] border-[1.5px] border-[#302d29] bg-[#fffefa] p-8 text-center shadow-[4px_5px_0_#292722]" role="alert">
-      <h1 className="m-0 font-serif text-3xl font-bold">That classroom isn&apos;t on the list yet.</h1>
+      <h1 className="m-0 font-serif text-3xl font-bold">
+        That classroom isn&apos;t on the list yet.
+      </h1>
       <Link className="mt-5 inline-flex font-bold text-[#292722] underline decoration-[#ee7066] underline-offset-4" href="/dashboard/teachers">
         Browse your teachers
       </Link>

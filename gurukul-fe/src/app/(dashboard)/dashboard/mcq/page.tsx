@@ -236,7 +236,7 @@ export default function McqPage() {
   }
 
   return (
-    <DashboardPageFrame activePage="mcq">
+    <DashboardPageFrame activePage="mcq" showFallingLeaves>
       {(student) => (
         <div className="mx-auto max-w-[1180px]">
           <header className="mb-8 max-w-[700px]">

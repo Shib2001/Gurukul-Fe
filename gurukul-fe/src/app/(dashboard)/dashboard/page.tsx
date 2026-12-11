@@ -4,12 +4,13 @@ import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { FallingLeaves } from "falling-leaves/react";
 import { DashboardFooter } from "@/app/components/dashboard/dashboard-footer";
+import { DashboardFallingLeaves } from "@/app/components/dashboard/dashboard-falling-leaves";
 import { DashboardHeader } from "@/app/components/dashboard/dashboard-header";
 import { CalendarTaskManager } from "@/app/components/dashboard/calendar-task-manager";
 import { FreshClassroom } from "@/app/components/dashboard/fresh-classroom";
 import { LearningAnalytics } from "@/app/components/dashboard/learning-analytics";
+import { LoginWelcomeVoice } from "@/app/components/dashboard/login-welcome-voice";
 import { ProfileStats } from "@/app/components/dashboard/profile-stats";
 import { SplashScreen } from "@/app/components/dashboard/splash-screen";
 import { WelcomeHero } from "@/app/components/dashboard/welcome-hero";
@@ -71,63 +72,64 @@ export default function DashboardPage() {
   }, [showSplash]);
 
   if (showSplash) {
-    return <SplashScreen onComplete={() => setShowSplash(false)} />;
+    return (
+      <>
+        <LoginWelcomeVoice student={student} />
+        <SplashScreen onComplete={() => setShowSplash(false)} />
+      </>
+    );
   }
 
   if (isLoading) {
     return (
-      <main
-        className="grid min-h-svh place-content-center justify-items-center bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
-        aria-live="polite"
-      >
-        <span className="animate-bounce font-serif text-[45px] text-[#ee5d58] motion-reduce:animate-none" aria-hidden="true">✎</span>
-        <p className="mt-2 font-serif text-lg italic text-[#625e54]">Sharpening your pencils...</p>
-      </main>
+      <>
+        <LoginWelcomeVoice student={student} />
+        <main
+          className="grid min-h-svh place-content-center justify-items-center bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
+          aria-live="polite"
+        >
+          <span className="animate-bounce font-serif text-[45px] text-[#ee5d58] motion-reduce:animate-none" aria-hidden="true">✎</span>
+          <p className="mt-2 font-serif text-lg italic text-[#625e54]">Sharpening your pencils...</p>
+        </main>
+      </>
     );
   }
 
   if (loadError || !student) {
     return (
-      <main className="grid min-h-svh place-content-center justify-items-center bg-[#fbfaf6] p-6 [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]">
-        <section
-          className="relative w-full max-w-[430px] border-[1.5px] border-[#302d29] bg-[#fffefa] p-9 text-center shadow-[5px_6px_0_#292722]"
-          role="alert"
-        >
-          <span className="text-[29px] text-[#ee5d58]" aria-hidden="true">✳</span>
-          <p className="mt-3 text-[10px] font-extrabold tracking-[0.18em] text-[#625e54]">YOUR STUDY DESK</p>
-          <h1 className="mt-3 font-serif text-[34px] font-bold leading-tight">We couldn’t open your notebook.</h1>
-          <p className="my-4 text-[13px] leading-relaxed text-[#625e54]">{loadError || "Your student profile could not be loaded."}</p>
-          <button className={inkButton} type="button" onClick={retry}>
-            Try again <span aria-hidden="true">↗</span>
-          </button>
-          <Link className="mt-5 block text-xs font-bold text-[#292722] underline decoration-[#ee5d58] underline-offset-4" href="/login">
-            Back to sign in
-          </Link>
-        </section>
-      </main>
+      <>
+        <LoginWelcomeVoice student={student} />
+        <main className="grid min-h-svh place-content-center justify-items-center bg-[#fbfaf6] p-6 [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]">
+          <section
+            className="relative w-full max-w-[430px] border-[1.5px] border-[#302d29] bg-[#fffefa] p-9 text-center shadow-[5px_6px_0_#292722]"
+            role="alert"
+          >
+            <span className="text-[29px] text-[#ee5d58]" aria-hidden="true">✳</span>
+            <p className="mt-3 text-[10px] font-extrabold tracking-[0.18em] text-[#625e54]">YOUR STUDY DESK</p>
+            <h1 className="mt-3 font-serif text-[34px] font-bold leading-tight">We couldn’t open your notebook.</h1>
+            <p className="my-4 text-[13px] leading-relaxed text-[#625e54]">{loadError || "Your student profile could not be loaded."}</p>
+            <button className={inkButton} type="button" onClick={retry}>
+              Try again <span aria-hidden="true">↗</span>
+            </button>
+            <Link className="mt-5 block text-xs font-bold text-[#292722] underline decoration-[#ee5d58] underline-offset-4" href="/login">
+              Back to sign in
+            </Link>
+          </section>
+        </main>
+      </>
     );
   }
 
   const firstName = getFirstName(student.display_name);
 
   return (
-    <div
-      className="relative isolate min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
-      ref={pageRef}
-    >
-      <FallingLeaves
-        fullScreen
-        count={60}
-        size={[12, 23]}
-        speed={[0.35, 0.75]}
-        wind={[-0.2, 0.45]}
-        sway={[0.35, 0.8]}
-        rotationSpeed={[-0.7, 0.7]}
-        colors={["#ee5d58", "#f2c94c", "#c96b42", "#a94c3e"]}
-        opacity={0.5}
-        zIndex={20}
-        respectReducedMotion
-      />
+    <>
+      <LoginWelcomeVoice student={student} />
+      <div
+        className="relative isolate min-h-svh overflow-hidden bg-[#fbfaf6] [background-image:radial-gradient(#26231d_0.45px,transparent_0.45px)] [background-size:19px_19px] text-[#292722]"
+        ref={pageRef}
+      >
+      <DashboardFallingLeaves />
       <div className="relative z-[2]">
         <a className="fixed left-3 top-3 z-50 -translate-y-[160%] bg-[#292722] px-4 py-2.5 text-[#fffefa] focus:translate-y-0" href="#main-content">
           Skip to content
@@ -152,6 +154,7 @@ export default function DashboardPage() {
         </main>
         <DashboardFooter />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -9,6 +9,7 @@ const PLANNER_PATH = `${API_BASE_URL.replace(/\/$/, "")}/api/v1/planner`;
 const SESSION_KEY = "gurukul.auth.session";
 const RESET_TOKEN_KEY = "gurukul.auth.reset-token";
 const DEVELOPMENT_CODE_KEY = "gurukul.auth.development-code";
+let loginWelcomePending = false;
 
 export type Student = {
   id: string;
@@ -356,6 +357,16 @@ export function saveAuthSession(session: AuthSession, persistent = false) {
   storage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
+export function markLoginWelcomePending() {
+  loginWelcomePending = true;
+}
+
+export function consumeLoginWelcomePending() {
+  const isPending = loginWelcomePending;
+  loginWelcomePending = false;
+  return isPending;
+}
+
 export function clearAuthSession() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(SESSION_KEY);
@@ -519,8 +530,9 @@ export function sendClassroomMessage(
   );
 }
 
-export async function getClassroomTeacherVoice(
+async function getOpenRouterVoice(
   text: string,
+  speechRole: "teacher" | "quiz" | "welcome",
   signal?: AbortSignal,
 ) {
   await getCurrentStudent();
@@ -533,12 +545,12 @@ export async function getClassroomTeacherVoice(
       "Content-Type": "application/json",
       Authorization: `Bearer ${stored.session.access_token}`,
     },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text, speech_role: speechRole }),
     signal,
   });
 
   if (!response.ok) {
-    let message = `Could not generate teacher audio (HTTP ${response.status}).`;
+    let message = `Could not generate voice audio (HTTP ${response.status}).`;
     try {
       const payload = await response.json() as { error?: string };
       if (payload.error) message = payload.error;
@@ -549,6 +561,18 @@ export async function getClassroomTeacherVoice(
   }
 
   return response.blob();
+}
+
+export function getClassroomTeacherVoice(text: string, signal?: AbortSignal) {
+  return getOpenRouterVoice(text, "teacher", signal);
+}
+
+export function getQuizNarrationVoice(text: string, signal?: AbortSignal) {
+  return getOpenRouterVoice(text, "quiz", signal);
+}
+
+export function getLoginWelcomeVoice(text: string, signal?: AbortSignal) {
+  return getOpenRouterVoice(text, "welcome", signal);
 }
 
 export function answerClassroomMcq(

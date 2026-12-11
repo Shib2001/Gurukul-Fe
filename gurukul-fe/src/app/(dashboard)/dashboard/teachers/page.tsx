@@ -131,7 +131,7 @@ function TeacherCatalog({ firstName }: { firstName: string }) {
 
 export default function TeachersPage() {
   return (
-    <DashboardPageFrame activePage="teachers">
+    <DashboardPageFrame activePage="teachers" showFallingLeaves>
       {(student) => {
         const firstName = student.display_name.trim().split(/\s+/)[0] || "learner";
         return <TeacherCatalog firstName={firstName} />;

@@ -14,6 +14,7 @@ import {
 import { useAuthSearch, useDevelopmentCode } from "@/app/hooks/use-auth-location";
 import {
   clearDevelopmentCode,
+  markLoginWelcomePending,
   requestPasswordReset,
   resendVerificationCode,
   saveAuthSession,
@@ -61,6 +62,7 @@ export default function VerifyOtpPage() {
         const session = await verifyEmail({ identifier: value, code });
         clearDevelopmentCode();
         saveAuthSession(session);
+        markLoginWelcomePending();
         router.push("/dashboard");
       }
     } catch (submitError) {

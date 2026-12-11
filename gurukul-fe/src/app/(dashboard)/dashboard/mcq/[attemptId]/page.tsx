@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { DashboardPageFrame } from "@/app/components/dashboard/dashboard-page-frame";
+import { QuizVoiceAnnouncer } from "@/app/components/dashboard/quiz-voice-announcer";
 import { BrandLink } from "@/app/components/ui/brand-link";
 import {
   AuthApiError,
@@ -78,6 +79,7 @@ function QuizAttemptContent() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [draftError, setDraftError] = useState("");
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [deadlinePerformanceTime, setDeadlinePerformanceTime] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [hints, setHints] = useState<Record<string, string>>({});
@@ -109,6 +111,7 @@ function QuizAttemptContent() {
     setAnswers({});
     setDraftError("");
     setRemainingSeconds(null);
+    setDeadlinePerformanceTime(null);
     setIsSubmitting(false);
     setSubmitError("");
     setLoadingHintQuestionId(null);
@@ -176,6 +179,7 @@ function QuizAttemptContent() {
       !timerServerTime
     ) {
       setRemainingSeconds(null);
+      setDeadlinePerformanceTime(null);
       return;
     }
 
@@ -184,6 +188,7 @@ function QuizAttemptContent() {
       Date.parse(timerExpiresAt) - Date.parse(timerServerTime),
     );
     const localDeadline = performance.now() + serverRemainingMs;
+    setDeadlinePerformanceTime(localDeadline);
     const updateRemaining = () => {
       const seconds = Math.max(
         0,
@@ -386,6 +391,25 @@ function QuizAttemptContent() {
     <DashboardPageFrame activePage="mcq">
       {(student) => (
         <div className="mx-auto max-w-[1180px]">
+          <QuizVoiceAnnouncer
+            attemptId={attemptId}
+            attempt={attempt}
+            remainingSeconds={remainingSeconds}
+            deadlinePerformanceTime={deadlinePerformanceTime}
+            results={results}
+            hints={Object.entries(hints).map(([id, message]) => ({ id, message }))}
+            errors={[
+              { id: "attempt", message: attemptError },
+              { id: "draft", message: draftError },
+              { id: "submit", message: submitError },
+              { id: "results", message: resultsError },
+              { id: "retake", message: retakeError },
+              ...Object.entries(hintErrors).map(([id, message]) => ({
+                id: `hint:${id}`,
+                message,
+              })),
+            ]}
+          />
           <Link
             className="inline-flex min-h-9 items-center gap-2 text-[11px] font-bold text-[#625e54] underline decoration-[#ee7066] underline-offset-4 hover:text-[#292722]"
             href="/dashboard/mcq"
