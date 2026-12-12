@@ -53,6 +53,36 @@ export type ClassroomSession = {
   status: string;
 };
 
+export type DashboardCurrentLesson = {
+  session_id: string;
+  subject_slug: string;
+  subject_name: string;
+  lesson_topic: string;
+  lesson_position: number;
+  summary: string;
+  learned_at: string;
+};
+
+export type DashboardMarkPoint = {
+  period_start: string;
+  label: string;
+  marks: number | null;
+  assessment_count: number;
+};
+
+export type DashboardSubjectMarks = {
+  subject_slug: string;
+  subject_name: string;
+  points: DashboardMarkPoint[];
+};
+
+export type DashboardMarks = {
+  period: "weekly" | "monthly";
+  subjects: DashboardSubjectMarks[];
+  overall_average: number | null;
+  overall_assessment_count: number;
+};
+
 export type AvailableSubject = {
   id: string;
   slug: string;
@@ -449,6 +479,20 @@ export function getAvailableSubjects() {
     method: "GET",
     basePath: API_V1_PATH,
   });
+}
+
+export function getDashboardCurrentLessons(period: "weekly" | "monthly") {
+  return authenticatedRequest<DashboardCurrentLesson[]>(
+    `/dashboard/current-lessons?period=${encodeURIComponent(period)}`,
+    { method: "GET", basePath: API_V1_PATH },
+  );
+}
+
+export function getDashboardMarks(period: "weekly" | "monthly") {
+  return authenticatedRequest<DashboardMarks>(
+    `/dashboard/marks?period=${encodeURIComponent(period)}`,
+    { method: "GET", basePath: API_V1_PATH },
+  );
 }
 
 export async function startQuizAttempt(input: {

@@ -2,53 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import { DashboardPageFrame } from "@/app/components/dashboard/dashboard-page-frame";
 import { demoTeachers } from "@/app/data/dashboard-demo-data";
 
-gsap.registerPlugin(useGSAP);
-
 function TeacherCatalog({ firstName }: { firstName: string }) {
-  const cardsRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".teacher-card", {
-          y: 24,
-          duration: 0.65,
-          stagger: 0.12,
-          ease: "power2.out",
-        });
-        gsap.to(".teacher-art", {
-          y: -4,
-          rotation: 0.8,
-          duration: 1.8,
-          repeat: -1,
-          yoyo: true,
-          stagger: 0.18,
-          ease: "sine.inOut",
-        });
-        gsap.to(".teacher-face", {
-          y: -3,
-          rotation: 8,
-          duration: 1.1,
-          repeat: -1,
-          yoyo: true,
-          stagger: 0.16,
-          ease: "sine.inOut",
-        });
-      });
-      return () => media.revert();
-    },
-    { scope: cardsRef, dependencies: [], revertOnUpdate: true },
-  );
-
   return (
-    <section ref={cardsRef} aria-labelledby="teachers-title">
+    <section aria-labelledby="teachers-title">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="m-0 text-[10px] font-extrabold tracking-[0.18em] text-[#625e54]">YOUR SUBJECT GUIDES</p>
@@ -64,13 +23,13 @@ function TeacherCatalog({ firstName }: { firstName: string }) {
         </span>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
         {demoTeachers.map((teacher, index) => (
           <article
-            className="teacher-card group relative flex min-h-[480px] flex-col overflow-hidden border-[1.5px] border-[#302d29] bg-[#fffefa] shadow-[4px_5px_0_#292722] transition duration-200 hover:-translate-y-1 hover:shadow-[6px_7px_0_#ee7066] motion-reduce:transition-none"
+            className="teacher-card group relative flex h-full min-h-[480px] flex-col overflow-hidden border-[1.5px] border-[#302d29] bg-[#fffefa] shadow-[4px_5px_0_#292722] transition-shadow duration-200 hover:shadow-[6px_7px_0_#ee7066] motion-reduce:transition-none"
             key={teacher.id}
           >
-            <div className={`${teacher.accent} relative flex min-h-[190px] items-center justify-center overflow-hidden border-b-[1.5px] border-[#302d29]`}>
+            <div className={`${teacher.accent} relative flex min-h-[230px] items-center justify-center overflow-hidden border-b-[1.5px] border-[#302d29]`}>
               <span className="absolute left-5 top-4 z-20 rotate-[-8deg] border border-[#302d29] bg-[#fffefa] px-2.5 py-1 text-[9px] font-extrabold tracking-[0.12em] shadow-[2px_2px_0_#292722]">
                 {teacher.subject.toUpperCase()} CLASS
               </span>
@@ -78,7 +37,7 @@ function TeacherCatalog({ firstName }: { firstName: string }) {
               <span className="absolute bottom-4 left-7 z-0 size-14 rounded-full border border-[#292722]/15 bg-[#fffefa]/35" aria-hidden="true" />
               <span className="absolute bottom-7 right-9 z-0 size-8 rounded-full border border-[#292722]/15 bg-[#fffefa]/35" aria-hidden="true" />
               <Image
-                className="teacher-art z-10 object-contain px-8 pb-1 pt-7"
+                className="teacher-art z-10 object-cover"
                 src={teacher.image}
                 alt={`${teacher.subject} teacher illustration`}
                 fill
